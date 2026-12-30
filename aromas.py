@@ -6,31 +6,31 @@ RAIZ = Path(__file__).resolve().parent
 NOTAS = RAIZ / "public/assets/notas"
 COMPARTEN = {n: clave for clave, notas in json.loads((RAIZ / "data/notas.json").read_text(encoding="utf-8"))["comparten"].items() for n in notas}
 
-# clave: (nombre, foto en public/assets/notas, palabras). El orden decide los empates.
+# clave: (nombre, palabras). Su textura es public/assets/aromas/<clave>.webp. El orden decide los empates.
 FAMILIAS = {
-    "dulce": ("Dulce", "caramelo",
+    "dulce": ("Dulce",
         "vainill caramelo azucar praline leche tiramisu tarta goma_de_mascar miel cacao tonka regaliz almendra pistacho castana"),
-    "licor": ("Café y licores", "cafe",
+    "licor": ("Café y licores",
         "cafe conac licor ron vodka whisky yerba_mate te"),
-    "acuatico": ("Acuático", "mar",
+    "acuatico": ("Acuático",
         "marin acuat acuos agua_de_mar sal algas calone calipsone hielo aire_de minerales"),
-    "floral": ("Floral", "rosa",
+    "floral": ("Floral",
         "flor rosa jazmin iris lirio lily violeta neroli azahar geranio magnolia peonia orquidea tuberosa mimosa heliotropo clavel fresia nenufar loto cempasuchil siempreviva hedione davana"),
-    "citrico": ("Cítrico", "naranja",
+    "citrico": ("Cítrico",
         "limon lima mandarina naranja bergamota toronja citric cidra"),
-    "frutal": ("Frutal", "fresa",
+    "frutal": ("Frutal",
         "manzana pera frambuesa fresa afrut mango pina coco melon sandia ciruela durazno uvas lichi higo guayaba papaya maracuya grosella frut pepino"),
-    "especiado": ("Especiado", "especias",
+    "especiado": ("Especiado",
         "pimienta canela cardamomo jengibre nuez clavo azafran especi cilantro"),
-    "cuero": ("Cuero y tabaco", "cuero",
+    "cuero": ("Cuero y tabaco",
         "cuero gamuza tabaco"),
-    "amaderado": ("Amaderado", "maderas",
+    "amaderado": ("Amaderado",
         "madera cedro sandalo vetiver pachuli oud roble pino cipres akigalawood amberwood amaderad cachemira cipriol papiro abeto bambu"),
-    "ambar": ("Ámbar y resinas", "ambar",
+    "ambar": ("Ámbar y resinas",
         "ambar ambroxan benjui ladano incienso elemi opoponax resina"),
-    "verde": ("Verde y herbal", "menta",
+    "verde": ("Verde y herbal",
         "hojas verdes menta lavanda salvia romero albahaca musgo laurel abrotano herbal aromatic enebro arbol"),
-    "almizcle": ("Almizcle", "almizcle",
+    "almizcle": ("Almizcle",
         "almizcle aldehidos"),
 }
 # Los que confunden por una palabra compartida.
@@ -49,7 +49,7 @@ def familia(nota):
     n = sencillo(nota)
     if n in FIJAS:
         return FIJAS[n]
-    for clave, (_, _, palabras) in FAMILIAS.items():
+    for clave, (_, palabras) in FAMILIAS.items():
         for p in palabras.split():
             p = p.replace("_", " ")
             if (p in n.split()) if len(p) < 4 else re.search(r"\b" + p, n):

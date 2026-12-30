@@ -1,0 +1,11 @@
+{
+  "nombre": "Alpha Aromas",
+  "whatsapp": "584120216779",
+  "instagram": "",
+  "portada": {
+    "Todos": ["island", "badee-al-oud-sublime", "cinque-terre"],
+    "Damas": ["rose-rush", "victoria", "shalimar-lessence"],
+    "Caballeros": ["king-of-kings-royal-blue", "asad", "dior-homme-parfum"],
+    "Unisex": ["azzure-aoud", "rayhaan-tropical-vibe", "annone-supremo"]
+  }
+}

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NOMBRE}} | Decants de perfumes originales</title>
+<meta name="description" content="Decants de 5 y 10 ml de {{CANTIDAD}} perfumes originales: nicho, diseñador, árabes y catálogo. Arma tu pedido y envíalo por WhatsApp.">
+<meta name="theme-color" content="#0E3B2E">
+<link rel="icon" href="assets/icono.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fuentes/syne.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body data-whatsapp="{{WHATSAPP}}">
+<a class="saltar" href="#tienda">Ir a la tienda</a>
+<header class="portada" id="inicio">
+  <nav aria-label="Principal">
+    <a href="#tienda">Tienda</a><a href="#nosotros">Nosotros</a><a href="#catas">Catas</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto</a>
+  </nav>
+  <svg class="alfa" viewBox="0 0 640 500" aria-hidden="true" fill="none" stroke-linecap="round">
+    <path pathLength="1" d="M575 55C480 300 345 440 215 440C115 440 60 350 60 248C60 145 118 58 215 58C355 58 455 250 585 440"/>
+    <path pathLength="1" d="M575 55C480 300 345 440 215 440C115 440 60 350 60 248C60 145 118 58 215 58C355 58 455 250 585 440"/>
+  </svg>
+  <div class="saludo">
+    <h1>{{NOMBRE}}</h1>
+    <p class="lema">Deja huella, sin hacer ruido.</p>
+    <p>Decants de 5 y 10 ml de {{CANTIDAD}} perfumes originales, para llevar tu fragancia favorita a cualquier lugar.</p>
+    <a class="boton" href="#tienda">Explorar fragancias</a>
+  </div>
+</header>
+<main>
+  <section id="tienda" aria-labelledby="t-tienda">
+    <h2 id="t-tienda">Tienda</h2>
+    <p class="intro">Elige el tamaño y arma tu pedido. Lo confirmamos contigo por WhatsApp. Las fotos son ilustrativas: recibes el perfume en un envase pequeño con atomizador.</p>
+    <form class="filtros" id="filtros" role="search">
+      <label class="buscador">Buscar por perfume, casa o nota<input type="search" name="q" autocomplete="off" placeholder="Vainilla, Lattafa, Asad"></label>
+      <label>Tipo<select name="tipo">{{TIPOS}}</select></label>
+      <label>Casa<select name="casa">{{CASAS}}</select></label>
+      <fieldset class="para"><legend class="oculto">Para quién</legend>
+        <label><input type="radio" name="para" value="" checked><span>Todos</span></label>
+        <label><input type="radio" name="para" value="Damas"><span>Damas</span></label>
+        <label><input type="radio" name="para" value="Caballeros"><span>Caballeros</span></label>
+        <label><input type="radio" name="para" value="Unisex"><span>Unisex</span></label>
+      </fieldset>
+    </form>
+    <p id="cuenta" role="status">{{CANTIDAD}} perfumes</p>
+    <ul class="productos">
+{{PRODUCTOS}}
+    </ul>
+    <div id="nada" hidden>
+      <p>No encontramos ese perfume. Quita algún filtro o escríbenos y te ayudamos a encontrarlo.</p>
+      <button type="button" class="boton" id="limpiar">Quitar filtros</button>
+    </div>
+  </section>
+  <section id="nosotros" class="verde" aria-labelledby="t-nosotros">
+    <h2 id="t-nosotros">Un buen perfume no debería depender del presupuesto ni del tamaño del frasco</h2>
+    <div class="columnas">
+      <p>Fraccionamos fragancias originales en envases discretos y fáciles de llevar, para que pruebes, elijas y repitas sin gastar de más. Nicho, diseñador, árabes o catálogo: aquí todos tienen lugar.</p>
+      <dl>
+        <div><dt>Respeto</dt><dd>Por tu gusto, tu presupuesto y tu tiempo. Sin presiones para comprar.</dd></div>
+        <div><dt>Empatía</dt><dd>Te escuchamos para recomendarte lo que de verdad va contigo.</dd></div>
+        <div><dt>Honestidad</dt><dd>Fragancias originales, volúmenes exactos y precios claros.</dd></div>
+      </dl>
+    </div>
+  </section>
+  <section id="catas" class="dorado" aria-labelledby="t-catas">
+    <h2 id="t-catas">Catas y eventos</h2>
+    <div class="columnas">
+      <p>Probar es la mejor forma de elegir. En las catas guiadas descubres notas, estilos y casas perfumistas junto a otros amantes de las fragancias, paso a paso y sin tecnicismos.</p>
+      <div>
+        <p>También organizamos eventos privados para cumpleaños, empresas o grupos de amigos.</p>
+        <a class="boton oscuro" data-mensaje="Hola Alpha Aromas, quiero saber la fecha de la próxima cata." href="https://wa.me/{{WHATSAPP}}" target="_blank" rel="noopener">Preguntar por la próxima cata</a>
+      </div>
+    </div>
+  </section>
+  <section id="preguntas" aria-labelledby="t-preguntas">
+    <h2 id="t-preguntas">Preguntas frecuentes</h2>
+    <div class="lista-preguntas">
+      <details><summary>¿Qué es un decant?</summary><p>Es una porción de un perfume original trasvasada a un envase pequeño con atomizador. Tiene el mismo aroma que el frasco completo, a una fracción del precio.</p></details>
+      <details><summary>¿Los perfumes son originales?</summary><p>Sí. Todos los decants salen de frascos originales.</p></details>
+      <details><summary>¿Cuánto dura un decant?</summary><p>Guardado lejos del calor y la luz, conserva su aroma por mucho tiempo. Un decant de 5 ml rinde alrededor de 50 aplicaciones.</p></details>
+      <details><summary>¿Cómo hago mi pedido?</summary><p>Agrega los perfumes a tu pedido y pulsa Enviar por WhatsApp. Te confirmamos disponibilidad, pago y entrega.</p></details>
+      <details><summary>¿Hacen envíos?</summary><p>Somos una tienda en línea. Las entregas y las catas se coordinan con cita previa por WhatsApp, según disponibilidad.</p></details>
+    </div>
+  </section>
+</main>
+<footer id="contacto">
+  <h2>Escríbenos, te respondemos con gusto</h2>
+  <p>Tienda virtual. Entregas y catas solo con cita previa.</p>
+  <a class="boton" data-mensaje="Hola Alpha Aromas, tengo una consulta." href="https://wa.me/{{WHATSAPP}}" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+  {{INSTAGRAM}}
+</footer>
+<button class="barra" id="abrir-pedido" type="button" hidden></button>
+<dialog id="pedido" aria-labelledby="t-pedido">
+  <h2 id="t-pedido">Tu pedido</h2>
+  <ul id="lineas"></ul>
+  <p id="total"></p>
+  <div class="cierre">
+    <button type="button" id="cerrar">Seguir viendo</button>
+    <a class="boton oscuro" id="enviar" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+  </div>
+</dialog>
+<script src="assets/tienda.js" defer></script>
+</body>
+</html>

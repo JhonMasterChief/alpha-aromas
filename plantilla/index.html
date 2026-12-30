@@ -5,53 +5,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{NOMBRE}} | Decants de perfumes originales</title>
 <meta name="description" content="Decants de 5 y 10 ml de {{CANTIDAD}} perfumes originales: nicho, diseñador, árabes y catálogo. Arma tu pedido y envíalo por WhatsApp.">
-<meta name="theme-color" content="#0E3B2E">
+<meta name="theme-color" content="#14281f">
 <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fuentes/syne.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fuentes/marcellus.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/estilo.css">
 </head>
-<body data-whatsapp="{{WHATSAPP}}">
-<a class="saltar" href="#tienda">Ir a la tienda</a>
-<header class="portada" id="inicio">
+<body data-whatsapp="{{WHATSAPP}}" data-para="">
+<a class="saltar" href="#tienda">Ir a los perfumes</a>
+<header class="cabecera">
+  <a class="marca" href="#inicio">
+    <svg viewBox="0 0 640 500" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="round"><path d="M575 55C480 300 345 440 215 440C115 440 60 350 60 248C60 145 118 58 215 58C355 58 455 250 585 440"/></svg>
+    {{NOMBRE}}</a>
+  <button type="button" id="abrir-menu" aria-expanded="false" aria-controls="menu"><span class="solo-ancho">Perfumes</span><span class="solo-movil">Menú</span></button>
   <nav aria-label="Principal">
-    <a href="#tienda">Tienda</a><a href="#nosotros">Nosotros</a><a href="#catas">Catas</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto</a>
+    <a href="#nosotros">Nosotros</a><a href="#catas">Catas</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto</a>
   </nav>
-  <svg class="alfa" viewBox="0 0 640 500" aria-hidden="true" fill="none" stroke-linecap="round">
-    <path pathLength="1" d="M575 55C480 300 345 440 215 440C115 440 60 350 60 248C60 145 118 58 215 58C355 58 455 250 585 440"/>
-    <path pathLength="1" d="M575 55C480 300 345 440 215 440C115 440 60 350 60 248C60 145 118 58 215 58C355 58 455 250 585 440"/>
-  </svg>
-  <div class="saludo">
-    <h1>{{NOMBRE}}</h1>
-    <p class="lema">Deja huella, sin hacer ruido.</p>
-    <p>Decants de 5 y 10 ml de {{CANTIDAD}} perfumes originales, para llevar tu fragancia favorita a cualquier lugar.</p>
-    <a class="boton" href="#tienda">Explorar fragancias</a>
+  <button type="button" id="abrir-pedido">Pedido</button>
+  <div id="menu" hidden>
+    <div><h2>Para quién</h2><button type="button" data-para="">Todos</button><button type="button" data-para="Damas">Mujer</button><button type="button" data-para="Caballeros">Hombre</button><button type="button" data-para="Unisex">Unisex</button></div>
+    <div><h2>Tipo</h2>{{MENU_TIPOS}}</div>
+    <div class="casas"><h2>Casas</h2><div>{{MENU_CASAS}}</div></div>
+    <div class="solo-movil"><h2>Alpha Aromas</h2><a href="#nosotros">Nosotros</a><a href="#catas">Catas</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto</a></div>
   </div>
 </header>
 <main>
-  <section id="tienda" aria-labelledby="t-tienda">
-    <h2 id="t-tienda">Tienda</h2>
-    <p class="intro">Elige el tamaño y arma tu pedido. Lo confirmamos contigo por WhatsApp. Las fotos son ilustrativas: recibes el perfume en un envase pequeño con atomizador.</p>
-    <form class="filtros" id="filtros" role="search">
-      <label class="buscador">Buscar por perfume, casa o nota<input type="search" name="q" autocomplete="off" placeholder="Vainilla, Lattafa, Asad"></label>
-      <label>Tipo<select name="tipo">{{TIPOS}}</select></label>
-      <label>Casa<select name="casa">{{CASAS}}</select></label>
-      <fieldset class="para"><legend class="oculto">Para quién</legend>
-        <label><input type="radio" name="para" value="" checked><span>Todos</span></label>
-        <label><input type="radio" name="para" value="Damas"><span>Damas</span></label>
-        <label><input type="radio" name="para" value="Caballeros"><span>Caballeros</span></label>
-        <label><input type="radio" name="para" value="Unisex"><span>Unisex</span></label>
-      </fieldset>
-    </form>
-    <p id="cuenta" role="status">{{CANTIDAD}} perfumes</p>
-    <ul class="productos">
-{{PRODUCTOS}}
-    </ul>
-    <div id="nada" hidden>
-      <p>No encontramos ese perfume. Quita algún filtro o escríbenos y te ayudamos a encontrarlo.</p>
-      <button type="button" class="boton" id="limpiar">Quitar filtros</button>
+  <section class="portada" id="inicio">
+    <div class="saludo">
+      <h1>Deja huella, sin hacer ruido.</h1>
+      <p>Decants de 5 y 10 ml de {{CANTIDAD}} perfumes originales, desde {{DESDE}}. Elige para quién es y arma tu pedido.</p>
+      <div class="para" role="group" aria-label="Para quién">
+        <button type="button" data-para="" aria-pressed="true">Todos</button><button type="button" data-para="Damas" aria-pressed="false">Mujer</button><button type="button" data-para="Caballeros" aria-pressed="false">Hombre</button><button type="button" data-para="Unisex" aria-pressed="false">Unisex</button>
+      </div>
+      <a class="boton" href="#tienda">Ver los perfumes</a>
+    </div>
+    <div class="vitrina">
+{{HEROE}}
     </div>
   </section>
-  <section id="nosotros" class="verde" aria-labelledby="t-nosotros">
+  <section id="tienda" aria-labelledby="t-tienda">
+    <h2 id="t-tienda">Todos los perfumes</h2>
+    <fieldset class="aromas"><legend>¿A qué te gusta oler?</legend><div>{{AROMAS}}</div></fieldset>
+    <div class="catalogo">
+      <form class="filtros" id="filtros" role="search">
+        <label class="buscador">Buscar<input type="search" name="q" autocomplete="off" placeholder="Vainilla, Lattafa, Asad"></label>
+        <details id="mas-filtros" open><summary>Más filtros</summary>
+          <fieldset><legend>Para quién</legend><div class="para">
+            <button type="button" data-para="" aria-pressed="true">Todos</button><button type="button" data-para="Damas" aria-pressed="false">Mujer</button><button type="button" data-para="Caballeros" aria-pressed="false">Hombre</button><button type="button" data-para="Unisex" aria-pressed="false">Unisex</button></div></fieldset>
+          <fieldset class="tipos"><legend>Tipo</legend>{{TIPOS}}</fieldset>
+          <label>Casa<select name="casa">{{CASAS}}</select></label>
+          <label>Ordenar<select name="orden"><option value="">Por casa</option><option value="precio">Menor precio</option><option value="nombre">Nombre, de la A a la Z</option></select></label>
+        </details>
+      </form>
+      <div class="resultados">
+        <div class="estado"><p id="cuenta" role="status">{{CANTIDAD}} perfumes</p><button type="button" id="limpiar" hidden>Quitar filtros</button></div>
+        <ul class="productos">
+{{PRODUCTOS}}
+        </ul>
+        <p id="nada" hidden>No encontramos ese perfume. Quita algún filtro o escríbenos y te ayudamos a encontrarlo.</p>
+        <p class="aviso">Las fotos son ilustrativas. Recibes el perfume en un envase pequeño con atomizador, no el frasco original.</p>
+      </div>
+    </div>
+  </section>
+  <section id="nosotros" aria-labelledby="t-nosotros">
     <h2 id="t-nosotros">Un buen perfume no debería depender del presupuesto ni del tamaño del frasco</h2>
     <div class="columnas">
       <p>Fraccionamos fragancias originales en envases discretos y fáciles de llevar, para que pruebes, elijas y repitas sin gastar de más. Nicho, diseñador, árabes o catálogo: aquí todos tienen lugar.</p>
@@ -62,13 +77,13 @@
       </dl>
     </div>
   </section>
-  <section id="catas" class="dorado" aria-labelledby="t-catas">
+  <section id="catas" aria-labelledby="t-catas">
     <h2 id="t-catas">Catas y eventos</h2>
     <div class="columnas">
       <p>Probar es la mejor forma de elegir. En las catas guiadas descubres notas, estilos y casas perfumistas junto a otros amantes de las fragancias, paso a paso y sin tecnicismos.</p>
       <div>
         <p>También organizamos eventos privados para cumpleaños, empresas o grupos de amigos.</p>
-        <a class="boton oscuro" data-mensaje="Hola Alpha Aromas, quiero saber la fecha de la próxima cata." href="https://wa.me/{{WHATSAPP}}" target="_blank" rel="noopener">Preguntar por la próxima cata</a>
+        <a class="boton" data-mensaje="Hola Alpha Aromas, quiero saber la fecha de la próxima cata." href="https://wa.me/{{WHATSAPP}}" target="_blank" rel="noopener">Preguntar por la próxima cata</a>
       </div>
     </div>
   </section>
@@ -84,21 +99,40 @@
   </section>
 </main>
 <footer id="contacto">
-  <h2>Escríbenos, te respondemos con gusto</h2>
-  <p>Tienda virtual. Entregas y catas solo con cita previa.</p>
-  <a class="boton" data-mensaje="Hola Alpha Aromas, tengo una consulta." href="https://wa.me/{{WHATSAPP}}" target="_blank" rel="noopener">Escribir por WhatsApp</a>
-  {{INSTAGRAM}}
+  <div class="escribe">
+    <h2>Escríbenos, te respondemos con gusto</h2>
+    <p>Tienda virtual. Entregas y catas solo con cita previa.</p>
+    <a class="boton" data-mensaje="Hola Alpha Aromas, tengo una consulta." href="https://wa.me/{{WHATSAPP}}" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+    {{INSTAGRAM}}
+  </div>
+  <nav aria-label="Perfumes"><h3>Perfumes</h3><button type="button" data-para="Damas">Mujer</button><button type="button" data-para="Caballeros">Hombre</button><button type="button" data-para="Unisex">Unisex</button></nav>
+  <nav aria-label="Tipos"><h3>Tipo</h3>{{MENU_TIPOS}}</nav>
+  <nav aria-label="La tienda"><h3>La tienda</h3><a href="#nosotros">Nosotros</a><a href="#catas">Catas</a><a href="#preguntas">Preguntas</a></nav>
 </footer>
-<button class="barra" id="abrir-pedido" type="button" hidden></button>
+<dialog id="ficha" aria-labelledby="f-nombre">
+  <button type="button" class="cerrar" aria-label="Cerrar">×</button>
+  <div class="f-foto"><img id="f-foto" alt="" width="1000" height="1000"><div id="f-miniaturas"></div></div>
+  <div class="f-datos">
+    <h2 id="f-nombre" tabindex="-1"></h2>
+    <p id="f-casa"></p>
+    <p id="f-texto"></p>
+    <div class="compra" id="f-compra"></div>
+    <h3>Notas</h3>
+    <div id="f-notas"></div>
+    <h3>También te puede gustar</h3>
+    <ul id="f-parecidos"></ul>
+  </div>
+</dialog>
 <dialog id="pedido" aria-labelledby="t-pedido">
   <h2 id="t-pedido">Tu pedido</h2>
   <ul id="lineas"></ul>
   <p id="total"></p>
   <div class="cierre">
     <button type="button" id="cerrar">Seguir viendo</button>
-    <a class="boton oscuro" id="enviar" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <a class="boton" id="enviar" target="_blank" rel="noopener">Enviar por WhatsApp</a>
   </div>
 </dialog>
+<script type="application/json" id="datos">{{DATOS}}</script>
 <script src="assets/tienda.js" defer></script>
 </body>
 </html>

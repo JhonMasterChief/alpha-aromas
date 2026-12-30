@@ -90,7 +90,7 @@ dialog h2{font-size:2rem;margin-bottom:12px}
 .cierre button{border:0;background:none;min-height:44px;text-decoration:underline;padding:0}
 @media(max-width:700px){
  nav{gap:0;justify-content:space-between;font-size:.95rem}
- .alfa{width:112vw;right:-14%;top:86px;transform:none}
+ .alfa{width:min(112vw,43svh);right:-8%;top:86px;transform:none}
  .portada{min-height:94svh}
  .producto h3{font-size:1.05rem}
  .detalle{font-size:.95rem}

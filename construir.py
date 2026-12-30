@@ -185,16 +185,17 @@ def main():
         "MENU_TIPOS": "".join(atajo("tipo", t) for t in sorted(tipos, key=sencillo)),
         "MENU_CASAS": "".join(atajo("casa", c) for c in orden_casas),
         "AROMAS": "".join(
-            f'<label><input type="radio" name="aroma" value="{a}" form="filtros"><img class="nota" src="assets/notas/{FAMILIAS[a][1]}.webp" alt="" width="192" height="192">{FAMILIAS[a][0]}</label>' for a in aromas),
+            f'<label><input type="radio" name="aroma" value="{a}" form="filtros"><img class="nota" src="assets/aromas/{a}.webp" alt="" width="216" height="216">{FAMILIAS[a][0]}</label>' for a in aromas),
         "TIPOS": radios("tipo", "Todos", sorted(tipos, key=sencillo), tipos),
         "CASAS": '<option value="">Todas las casas</option>' + "".join(f'<option value="{e(c)}">{e(c)} ({casas[c]})</option>' for c in orden_casas),
         "PRODUCTOS": "\n".join(map(tarjeta, productos)),
         "DATOS": json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"),
         "INSTAGRAM": f'<a href="https://instagram.com/{e(ig)}" target="_blank" rel="noopener">Instagram</a>' if ig else "",
     }
+    creditos = leer("notas.json")
     cambios["CREDITOS"] = "\n".join(
-        f'<li><img class="nota" src="assets/notas/{k}.webp" alt="" loading="lazy" width="192" height="192"><span><a href="{e(c["enlace"])}" target="_blank" rel="noopener">{e(c["titulo"])}</a>, de {e(c["autor"])}</span></li>'
-        for k, c in leer("notas.json")["creditos"].items())
+        f'<li><img class="nota" src="assets/{carpeta}/{k}.webp" alt="" loading="lazy" width="192" height="192"><span><a href="{e(c["enlace"])}" target="_blank" rel="noopener">{e(c["titulo"])}</a>, de {e(c["autor"])}</span></li>'
+        for carpeta, grupo in (("notas", "creditos"), ("aromas", "creditos_aromas")) for k, c in creditos[grupo].items())
     for pagina in ("index.html", "creditos.html"):
         plantilla = (RAIZ / "plantilla" / pagina).read_text(encoding="utf-8")
         (RAIZ / "public" / pagina).write_text(rellenar(plantilla, cambios), encoding="utf-8")

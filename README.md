@@ -5,6 +5,7 @@ Página web de Alpha Aromas: decants de perfumes originales, con pedido por What
 - `data/negocio.json`: WhatsApp (solo números, con código de país) e Instagram. Si Instagram está vacío no se muestra. `portada` dice qué tres perfumes salen arriba con cada botón (Todos, Damas, Caballeros, Unisex).
 - `data/productos.json`: perfumes, precios de 5 y 10 ml y notas. Con `"pronto": true` sale "Llegará pronto".
 - `public/assets/productos/`: fotos. El nombre del archivo va en el campo `foto`, y cada una lleva al lado su versión de 700 px (`nombre-700.webp`).
+- `public/assets/aromas/`: textura en primer plano de cada aroma del filtro, con el nombre de su clave en `aromas.py`.
 - `public/assets/notas/`: foto de cada ingrediente. `data/notas.json` dice qué notas comparten foto y guarda título, autor y enlace de cada una; la licencia (CC BY 2.0) exige mostrarlos, y salen en `creditos.html`. `incienso` y `tonka` son dibujos 3D propios. Sin foto fiel se usó una parecida: clavo de olor (especias), pachulí (ortiga), vetiver (raíces), azafrán (crocus), oud (corteza), sándalo (virutas), ámbar gris (guijarros).
 - `python3 construir.py`: genera la tienda (`public/index.html`), una página por perfume (`public/perfume/`), las imágenes para compartir con foto y precio (`public/assets/compartir/`), `public/creditos.html` y el mapa del sitio. Nada de eso se edita a mano. Necesita Pillow (`pip install pillow`).
 - `compartir.py`: diseño de esas imágenes. Hay que volver a correr `construir.py` al cambiar un precio o una foto.

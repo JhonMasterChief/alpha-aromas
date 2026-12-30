@@ -183,5 +183,10 @@
   "piedras": {"titulo": "Pebbles", "autor": "dimercaprol1", "enlace": "https://www.flickr.com/photos/angshub/8641763457"},
   "agua": {"titulo": "Ripples", "autor": "Sooraj Shajahan", "enlace": "https://www.flickr.com/photos/soorajshajahan/3603616438"},
   "montana": {"titulo": "Alps", "autor": "David Flores", "enlace": "https://www.flickr.com/photos/magdav/4872898679"}
+ },
+ "creditos_aromas": {
+  "ambar": {"titulo": "honey", "autor": "Andrew", "enlace": "https://www.flickr.com/photos/polandeze/382848135/"},
+  "especiado": {"titulo": "It's exactly what you think it is - a big pile of #turmeric", "autor": "Mighty Travels", "enlace": "https://www.flickr.com/photos/96223380@N02/15994353413"},
+  "dulce": {"titulo": "Making Jacques Genin's mango passion caramels", "autor": "Joy", "enlace": "https://www.flickr.com/photos/joyosity/14810718604"}
  }
 }

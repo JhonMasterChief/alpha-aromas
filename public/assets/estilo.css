@@ -252,4 +252,4 @@ dialog::backdrop{background:rgb(0 0 0/.62)}
   .marca{font-size:1.05rem;gap:.3rem}
   .marca svg{width:24px}
 }
-@media(max-width:340px){.marca svg{display:none}.cabecera{gap:.45rem;padding:0 .6rem}#abrir-pedido,#ver-pedido{padding:.4rem .5rem}}
+@media(max-width:340px){.marca svg,.volver{display:none}.cabecera{gap:.45rem;padding:0 .6rem}#abrir-pedido,#ver-pedido{padding:.4rem .5rem}}

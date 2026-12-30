@@ -1,4 +1,10 @@
 (() => {
+  // iPhone con iOS anterior a 15.4: no traen ventanas <dialog>.
+  if (!window.HTMLDialogElement) for (const d of document.querySelectorAll("dialog")) {
+    Object.defineProperty(d, "open", { get: () => d.hasAttribute("open") });
+    d.showModal = () => d.setAttribute("open", "");
+    d.close = () => { if (d.open) { d.removeAttribute("open"); d.dispatchEvent(new Event("close")); } };
+  }
   const $ = id => document.getElementById(id);
   const crear = (etiqueta, props = {}, ...hijos) => {
     const n = Object.assign(document.createElement(etiqueta), props);
@@ -44,7 +50,7 @@
     }
     const orden = ORDEN[f.get("orden")];
     const propio = p => (para && p.para !== para ? 1 : 0);
-    lista.append(...tarjetas.toSorted((x, y) => {
+    lista.append(...[...tarjetas].sort((x, y) => {
       const a = porId.get(x.dataset.id), b = porId.get(y.dataset.id);
       return orden ? orden(a, b) : propio(a) - propio(b);
     }));
@@ -190,6 +196,12 @@
     const cabe = q => q !== p && !q.pronto && (q.para === p.para || q.para === "Unisex" || p.para === "Unisex");
     return productos.filter(cabe).sort((a, b) => puntos(b) - puntos(a)).slice(0, 3);
   }
+  const pagina = id => `perfume/${id}.html`;
+  function enlaceFicha(q, ...hijos) {
+    const a = crear("a", { href: pagina(q.id), className: "ver" }, ...hijos);
+    a.dataset.id = q.id;
+    return a;
+  }
   function verFicha(id) {
     const p = porId.get(id);
     if (!p) return;
@@ -215,24 +227,27 @@
     const nueva = $("f-compra").cloneNode(true); // sin los avisos de la ficha anterior
     $("f-compra").replaceWith(nueva);
     activarCompra(nueva, p);
+    $("f-compartir").onclick = ev => compartir(ev.currentTarget, `${p.nombre}, de ${p.casa}`, new URL(pagina(p.id), location.origin + location.pathname).href);
     $("f-notas").replaceChildren(...Object.entries(p.notas).map(([piso, notas]) => crear("div", { className: "piso" },
       crear("h4", {}, piso === "Notas" ? "Todas" : piso, ...(PISOS[piso] ? [crear("small", {}, PISOS[piso])] : [])),
       crear("ul", {}, ...notas.map(([n, a]) => crear("li", {}, redondo(a), n.replace(/\s*\(.*?\)/g, "")))))));
-    $("f-parecidos").replaceChildren(...parecidos(p).map(q => crear("li", {}, crear("a", { href: `#p-${q.id}`, className: "ver" },
+    $("f-parecidos").replaceChildren(...parecidos(p).map(q => crear("li", {}, enlaceFicha(q,
       crear("span", { className: "foto" }, crear("img", { src: ruta(q.foto), alt: "" })), q.nombre))));
     if (!ficha.open) ficha.showModal();
     ficha.scrollTop = ficha.querySelector(".f-datos").scrollTop = 0;
     $("f-nombre").focus({ preventScroll: true });
   }
-  // Cada perfume tiene su enlace (#p-asad) para compartirlo; Atrás cierra la ficha.
+  // Cada perfume tiene su página (perfume/asad.html), que es la que se comparte. Dentro de la
+  // tienda se abre como ficha, con #p-asad en la dirección; Atrás la cierra.
   const anotar = (modo, url) => { try { history[modo](null, "", url); } catch { /* vista incrustada sin historial */ } };
   const deHash = () => location.hash.startsWith("#p-") && location.hash.slice(3);
   document.addEventListener("click", ev => {
     const a = ev.target.closest("a.ver");
     if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
     ev.preventDefault();
-    anotar(ficha.open ? "replaceState" : "pushState", a.getAttribute("href"));
-    verFicha(a.getAttribute("href").slice(3));
+    const id = a.dataset.id || a.closest(".producto").dataset.id;
+    anotar(ficha.open ? "replaceState" : "pushState", `#p-${id}`);
+    verFicha(id);
   });
   addEventListener("popstate", () => { deHash() ? verFicha(deHash()) : ficha.close(); });
   ficha.addEventListener("close", () => { if (deHash()) anotar("replaceState", location.pathname + location.search); });
@@ -244,4 +259,5 @@
   limpiar();
   pintar();
   if (deHash()) verFicha(deHash());
+  else if (location.hash === "#pedido") $("pedido").showModal();
 })();

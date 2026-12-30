@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITULO}} | {{TIENDA}}</title>
+<meta name="description" content="{{RESUMEN}}">
+<meta name="theme-color" content="#14281f">
+<link rel="canonical" href="{{URL}}">
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="{{TIENDA}}">
+<meta property="og:locale" content="es_VE">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:title" content="{{TITULO}}">
+<meta property="og:description" content="{{RESUMEN}}">
+<meta property="og:image" content="{{SITIO}}/{{IMAGEN}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frasco y decant de {{NOMBRE}}, con sus precios">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icono.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fuentes/marcellus.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/estilo.css">
+<script type="application/ld+json">{{LD}}</script>
+</head>
+<body class="pagina" data-para="{{PARA}}" data-id="{{ID}}" data-nombre="{{NOMBRE}}" data-casa="{{CASA}}" data-whatsapp="{{WHATSAPP}}" data-tienda="{{TIENDA}}">
+<header class="cabecera">
+  <a class="marca" href="../">
+    <svg viewBox="0 0 640 500" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="round"><path d="M575 55C480 300 345 440 215 440C115 440 60 350 60 248C60 145 118 58 215 58C355 58 455 250 585 440"/></svg>
+    {{TIENDA}}</a>
+  <a class="volver" href="../#tienda">Perfumes</a>
+  <a id="ver-pedido" href="../#pedido">Pedido</a>
+</header>
+<main>
+  <article class="perfume">
+    <div class="f-foto"><img src="../{{FOTO}}" alt="Frasco y decant de {{NOMBRE}}" width="1000" height="1000" fetchpriority="high"></div>
+    <div class="p-datos">
+      <h1>{{NOMBRE}}</h1>
+      <p class="p-casa">{{FRASE}}</p>
+      <p class="p-texto">{{TEXTO}}</p>
+      <div class="compra">{{COMPRA}}</div>
+      <button type="button" class="compartir" id="compartir">Compartir este perfume</button>
+      <h2>Notas</h2>
+      <div>{{NOTAS}}</div>
+      <p class="aviso">La foto es ilustrativa. Recibes el perfume en un envase pequeño con atomizador, no el frasco original.</p>
+    </div>
+  </article>
+  <section class="p-parecidos" aria-labelledby="t-parecidos">
+    <h2 id="t-parecidos">También te puede gustar</h2>
+    <ul>{{PARECIDOS}}</ul>
+    <a class="boton" href="../#tienda">Ver todos los perfumes</a>
+  </section>
+</main>
+<script src="../assets/compartir.js" defer></script>
+<script src="../assets/perfume.js" defer></script>
+</body>
+</html>

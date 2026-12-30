@@ -214,9 +214,9 @@ dialog::backdrop{background:rgb(0 0 0/.62)}
   .escribe{grid-column:1/-1}
 }
 @media(max-width:700px){
-  .perfume{grid-template-columns:1fr}
+  .perfume{grid-template-columns:minmax(0,1fr)}
   .perfume .f-foto{position:static;padding:.5rem}
-  .perfume .f-foto img{max-width:300px;margin:auto}
+  .perfume .f-foto img{max-width:min(300px,100%);margin:auto}
   .p-parecidos ul{grid-template-columns:repeat(3,1fr);gap:.9rem}
   .marca{font-size:1.2rem;gap:.45rem}
   .marca svg{width:28px}
@@ -252,4 +252,4 @@ dialog::backdrop{background:rgb(0 0 0/.62)}
   .marca{font-size:1.05rem;gap:.3rem}
   .marca svg{width:24px}
 }
-@media(max-width:340px){.marca svg,.volver{display:none}.cabecera{gap:.45rem;padding:0 .6rem}#abrir-pedido,#ver-pedido{padding:.4rem .5rem}}
+@media(max-width:340px){.marca svg{display:none}.cabecera{gap:.45rem;padding:0 .6rem}#abrir-pedido,#ver-pedido{padding:.4rem .5rem}}

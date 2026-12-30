@@ -6,6 +6,17 @@
 <title>{{NOMBRE}} | Decants de perfumes originales</title>
 <meta name="description" content="Decants de 5 y 10 ml de {{CANTIDAD}} perfumes originales: nicho, diseñador, árabes y catálogo. Arma tu pedido y envíalo por WhatsApp.">
 <meta name="theme-color" content="#14281f">
+<link rel="canonical" href="{{SITIO}}/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{NOMBRE}}">
+<meta property="og:locale" content="es_VE">
+<meta property="og:url" content="{{SITIO}}/">
+<meta property="og:title" content="{{NOMBRE}} | Decants de perfumes originales">
+<meta property="og:description" content="{{CANTIDAD}} perfumes en decants de 5 y 10 ml, desde {{DESDE}}. Arma tu pedido por WhatsApp.">
+<meta property="og:image" content="{{SITIO}}/{{IMAGEN}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fuentes/marcellus.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/estilo.css">
@@ -117,6 +128,7 @@
     <p id="f-casa"></p>
     <p id="f-texto"></p>
     <div class="compra" id="f-compra"></div>
+    <button type="button" class="compartir" id="f-compartir">Compartir este perfume</button>
     <h3>Notas</h3>
     <div id="f-notas"></div>
     <h3>También te puede gustar</h3>
@@ -133,6 +145,7 @@
   </div>
 </dialog>
 <script type="application/json" id="datos">{{DATOS}}</script>
+<script src="assets/compartir.js" defer></script>
 <script src="assets/tienda.js" defer></script>
 </body>
 </html>

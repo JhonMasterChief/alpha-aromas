@@ -23,7 +23,7 @@
   // Filtros. Mujer y Hombre incluyen los unisex, después de los propios.
   const filtros = $("filtros");
   const lista = document.querySelector(".productos");
-  const indice = new Map(productos.map(p => [p.id, plano([p.nombre, p.casa, p.tipo, ...p.aromas.map(a => aromas[a].nombre),
+  const indice = new Map(productos.map(p => [p.id, plano([p.nombre, p.casa, p.tipo, ...p.aromas.map(a => aromas[a]),
     ...Object.values(p.notas).flat().map(n => n[0])].join(" "))]));
   const ORDEN = {
     precio: (a, b) => a.precio[5] - b.precio[5],
@@ -180,11 +180,7 @@
   // Ficha
   const ficha = $("ficha");
   const PISOS = { Salida: "al aplicar", "Corazón": "un rato después", Fondo: "lo que queda", Notas: "" };
-  const redondo = clave => {
-    const n = crear("span", { className: "nota", innerHTML: aromas[clave].icono });
-    n.style.setProperty("--f", aromas[clave].fondo);
-    return n;
-  };
+  const redondo = foto => crear("img", { className: "nota", src: `assets/notas/${foto}.webp`, alt: "", width: 192, height: 192 });
   function parecidos(p) {
     const puntos = q => q.aromas.filter(a => p.aromas.includes(a)).length * 2 + (q.para === p.para ? 1 : 0) + (q.aromas[0] === p.aromas[0] ? 1 : 0);
     const cabe = q => q !== p && !q.pronto && (q.para === p.para || q.para === "Unisex" || p.para === "Unisex");
@@ -202,7 +198,7 @@
       [...$("f-miniaturas").children].forEach((b, j) => b.setAttribute("aria-pressed", i === j));
     };
     $("f-miniaturas").replaceChildren(...(fotos.length > 1 ? fotos.map(([f, alt], i) => {
-      const b = crear("button", { type: "button", onclick: () => poner(i) }, crear("img", { src: ruta(f), alt: "" }));
+      const b = crear("button", { type: "button", onclick: () => poner(i) }, crear("img", { src: ruta(f.replace(".webp", "-700.webp")), alt: "" }));
       b.setAttribute("aria-label", alt);
       return b;
     }) : []));
@@ -217,9 +213,9 @@
     activarCompra(nueva, p);
     $("f-notas").replaceChildren(...Object.entries(p.notas).map(([piso, notas]) => crear("div", { className: "piso" },
       crear("h4", {}, piso === "Notas" ? "Todas" : piso, ...(PISOS[piso] ? [crear("small", {}, PISOS[piso])] : [])),
-      crear("ul", {}, ...notas.map(([n, a]) => crear("li", {}, redondo(a), n.replace(/\s*\(.*?\)/g, "")))))));
+      crear("ul", {}, ...notas.map(([n, foto]) => crear("li", {}, redondo(foto), n.replace(/\s*\(.*?\)/g, "")))))));
     $("f-parecidos").replaceChildren(...parecidos(p).map(q => crear("li", {}, crear("a", { href: `#p-${q.id}`, className: "ver" },
-      crear("span", { className: "foto" }, crear("img", { src: ruta(q.foto), alt: "" })), q.nombre))));
+      crear("span", { className: "foto" }, crear("img", { src: ruta(q.foto.replace(".webp", "-700.webp")), alt: "" })), q.nombre))));
     if (!ficha.open) ficha.showModal();
     ficha.scrollTop = ficha.querySelector(".f-datos").scrollTop = 0;
     $("f-nombre").focus({ preventScroll: true });

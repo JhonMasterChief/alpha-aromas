@@ -1,48 +1,45 @@
-// Dibuja el decant genérico de Alpha Aromas con el nombre del perfume. 260 x 900 unidades.
-const partir = (nombre, max) => nombre.split(" ").reduce((l, p) => {
-  const u = l[l.length - 1];
-  if (u && (u + " " + p).length <= max) l[l.length - 1] = u + " " + p; else l.push(p);
-  return l;
-}, []);
-const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-module.exports = (nombre, casa) => {
-  let max = 11, lineas = partir(nombre, max);
-  if (lineas.length > 4) { max = 14; lineas = partir(nombre, max); }
-  const largo = Math.max(...lineas.map(l => l.length));
-  const cuerpo = Math.min(36, 188 / (largo * 0.52), lineas.length > 3 ? 30 : 36);
-  const alto = cuerpo * 1.12, y0 = 604 - (lineas.length - 1) * alto / 2;
-  const metal = (id, c) => `<linearGradient id="${id}">${c.map(([o, k]) => `<stop offset="${o}" stop-color="${k}"/>`).join("")}</linearGradient>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 900">
+// Dibuja el decant genérico de Alpha Aromas: 10 ml, vidrio transparente, perfume a la vista y el nombre impreso. 300 x 900 unidades.
+// Corre en el navegador (ver decants.js): mide las letras de verdad para usar el tamaño más grande que quepa.
+function decant(nombre, casa) {
+  const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const c = document.createElement("canvas").getContext("2d");
+  const ancho = (t, letra) => { c.font = `100px ${letra}`; return c.measureText(t).width / 100; };
+  const palabras = nombre.split(" "), ANCHO = 206, ALTO = 216;
+  let mejor = { cuerpo: 0 };
+  for (let corte = 0; corte < 1 << (palabras.length - 1); corte++) {
+    const lineas = [palabras[0]];
+    for (let i = 1; i < palabras.length; i++) if (corte >> (i - 1) & 1) lineas.push(palabras[i]); else lineas[lineas.length - 1] += " " + palabras[i];
+    const cuerpo = Math.min(60, ANCHO / Math.max(...lineas.map(l => ancho(l, "Marcellus"))), ALTO / (lineas.length * 1.08));
+    if (cuerpo > mejor.cuerpo + 1) mejor = { cuerpo, lineas };
+  }
+  const { cuerpo, lineas } = mejor, alto = cuerpo * 1.08, y0 = 590 - (lineas.length - 1) * alto / 2 + cuerpo * .34;
+  const cCasa = Math.min(29, 200 / ancho(casa, "Jost"));
+  const grad = (id, c) => `<linearGradient id="${id}">${c.map(([o, k, a = 1]) => `<stop offset="${o}" stop-color="${k}" stop-opacity="${a}"/>`).join("")}</linearGradient>`;
+  const tinta = "#1a2f25", fuera = "M20 300Q20 262 66 256H234Q280 262 280 300V860Q280 890 250 890H50Q20 890 20 860Z";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 900">
 <defs>
-${metal("oro", [[0, "#6d4f1c"], [.08, "#b98d3e"], [.2, "#fff0c2"], [.3, "#dcb663"], [.55, "#b48436"], [.72, "#8d6426"], [.86, "#e8c67a"], [.95, "#a77a31"], [1, "#5b4015"]])}
-${metal("oro2", [[0, "#4f380f"], [.12, "#a77a31"], [.25, "#f6dfa4"], [.5, "#a87c33"], [.8, "#d9b25f"], [1, "#4a340e"]])}
-${metal("vidrio", [[0, "#7d8f88"], [.03, "#dfe9e5"], [.09, "#ffffff"], [.16, "#e6eeeb"], [.5, "#f6faf8"], [.86, "#dde7e3"], [.95, "#ffffff"], [1, "#8b9b95"]])}
-${metal("jugo", [[0, "#a8701f"], [.07, "#d99a3c"], [.16, "#f4cd85"], [.45, "#eebd68"], [.8, "#dc9f43"], [.94, "#f2c67a"], [1, "#9a641a"]])}
-${metal("etiqueta", [[0, "#0b1812"], [.14, "#1d3b2f"], [.3, "#24483a"], [.62, "#183126"], [.9, "#12251c"], [1, "#08120d"]])}
-<linearGradient id="fondo" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".7" stop-color="#7a4c10" stop-opacity=".0"/><stop offset="1" stop-color="#7a4c10" stop-opacity=".4"/></linearGradient>
+${grad("oro", [[0, "#6d4f1c"], [.08, "#b98d3e"], [.2, "#fff0c2"], [.3, "#dcb663"], [.55, "#b48436"], [.72, "#8d6426"], [.86, "#e8c67a"], [.95, "#a77a31"], [1, "#5b4015"]])}
+${grad("oro2", [[0, "#4f380f"], [.12, "#a77a31"], [.25, "#f6dfa4"], [.5, "#a87c33"], [.8, "#d9b25f"], [1, "#4a340e"]])}
+${grad("vidrio", [[0, "#5f746c", .75], [.025, "#ffffff", .9], [.06, "#ffffff", .35], [.12, "#ffffff", .22], [.5, "#ffffff", .3], [.88, "#ffffff", .22], [.95, "#ffffff", .5], [.98, "#ffffff", .9], [1, "#5f746c", .75]])}
+${grad("jugo", [[0, "#c98f3a", .95], [.06, "#e6b45e", .9], [.18, "#f7dc9f", .74], [.5, "#f9e3ae", .7], [.82, "#f3d08a", .76], [.95, "#dea54c", .92], [1, "#c0842f", .95]])}
+<linearGradient id="hondo" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".6" stop-color="#b97a22" stop-opacity="0"/><stop offset="1" stop-color="#a86a18" stop-opacity=".42"/></linearGradient>
 <linearGradient id="tapa" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".06" stop-color="#fff" stop-opacity="0"/><stop offset=".94" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
-<clipPath id="cuerpo"><path d="M22 318Q22 282 62 274H198Q238 282 238 318V862Q238 890 210 890H50Q22 890 22 862Z"/></clipPath>
+<linearGradient id="brillo" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></linearGradient>
 </defs>
-<path d="M22 318Q22 282 62 274H198Q238 282 238 318V862Q238 890 210 890H50Q22 890 22 862Z" fill="url(#vidrio)"/>
-<g clip-path="url(#cuerpo)">
-  <path d="M34 352H226V842Q226 860 208 860H52Q34 860 34 842Z" fill="url(#jugo)"/>
-  <path d="M34 352H226V842Q226 860 208 860H52Q34 860 34 842Z" fill="url(#fondo)"/>
-  <ellipse cx="130" cy="352" rx="96" ry="9" fill="#ffe2a8"/><path d="M34 352a96 9 0 0 0 192 0" fill="none" stroke="#a8701f" stroke-opacity=".55" stroke-width="2"/>
-  <rect x="123" y="274" width="14" height="566" fill="#fff" opacity=".34"/><path d="M123 274V838M137 274V838" stroke="#8a5a17" stroke-opacity=".35" stroke-width="1.5"/>
-  <path d="M34 872Q130 884 226 872" stroke="#fff" stroke-width="5" fill="none" opacity=".9"/>
-</g>
-<path d="M46 300Q36 306 36 330V866" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none" opacity=".55"/>
-<path d="M222 330V850" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/>
-<rect x="22" y="452" width="216" height="318" fill="url(#etiqueta)"/>
-<rect x="34" y="452" width="8" height="318" fill="#fff" opacity=".13"/>
-<path d="M22 464H238M22 758H238" stroke="#d9b25f" stroke-width="2.5"/>
-<text x="130" y="528" text-anchor="middle" font-family="Marcellus" font-size="64" fill="#e2c98b">α</text>
-<g font-family="Marcellus" font-size="${cuerpo.toFixed(1)}" fill="#fffaf0" text-anchor="middle">${lineas.map((l, i) => `<text x="130" y="${(y0 + i * alto + cuerpo * .33).toFixed(1)}">${esc(l)}</text>`).join("")}</g>
-<text x="130" y="706" text-anchor="middle" font-family="Jost" font-weight="500" font-size="${Math.min(17, 330 / casa.length).toFixed(1)}" fill="#cfdacf">${esc(casa)}</text>
-<text x="130" y="738" text-anchor="middle" font-family="Marcellus" font-size="17" letter-spacing="1.5" fill="#e2c98b">Alpha Aromas</text>
-<rect x="60" y="246" width="140" height="32" rx="5" fill="url(#oro2)"/>
-<path d="M60 257H200M60 267H200" stroke="#4a340e" stroke-opacity=".5" stroke-width="1.5"/>
-<rect x="66" y="10" width="128" height="238" rx="9" fill="url(#oro)"/><rect x="66" y="10" width="128" height="238" rx="9" fill="url(#tapa)"/>
-<path d="M66 226H194" stroke="#5b4015" stroke-opacity=".6" stroke-width="2"/>
+<path d="${fuera}" fill="url(#vidrio)" stroke="#4d625a" stroke-opacity=".55" stroke-width="2"/>
+<path d="M34 338H266V838Q266 860 244 860H56Q34 860 34 838Z" fill="url(#jugo)"/>
+<path d="M34 338H266V838Q266 860 244 860H56Q34 860 34 838Z" fill="url(#hondo)"/>
+<ellipse cx="150" cy="338" rx="116" ry="9" fill="#fff0c9"/><path d="M34 338a116 9 0 0 0 232 0" fill="none" stroke="#b27a28" stroke-opacity=".7" stroke-width="2"/>
+<path d="M144 256V440M156 256V440" stroke="#8a6a35" stroke-opacity=".4" stroke-width="1.6"/><rect x="145" y="256" width="10" height="184" fill="#fff" opacity=".4"/>
+<path d="M60 876H240" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+<path d="M45 312V842" stroke="url(#brillo)" stroke-width="8" stroke-linecap="round"/><path d="M262 330V840" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".7"/>
+<text x="150" y="450" text-anchor="middle" font-family="Marcellus" font-size="62" fill="${tinta}">α</text>
+<g font-family="Marcellus" font-size="${cuerpo.toFixed(1)}" fill="${tinta}" stroke="${tinta}" stroke-width=".9" text-anchor="middle">${lineas.map((l, i) => `<text x="150" y="${(y0 + i * alto).toFixed(1)}">${esc(l)}</text>`).join("")}</g>
+<text x="150" y="745" text-anchor="middle" font-family="Jost" font-weight="500" font-size="${cCasa.toFixed(1)}" fill="${tinta}">${esc(casa)}</text>
+<path d="M110 766H190" stroke="${tinta}" stroke-width="1.8"/>
+<text x="150" y="808" text-anchor="middle" font-family="Jost" font-weight="500" font-size="36" fill="${tinta}">10 ml</text>
+<rect x="76" y="226" width="148" height="34" rx="5" fill="url(#oro2)"/><path d="M76 238H224M76 248H224" stroke="#4a340e" stroke-opacity=".5" stroke-width="1.5"/>
+<rect x="82" y="8" width="136" height="220" rx="9" fill="url(#oro)"/><rect x="82" y="8" width="136" height="220" rx="9" fill="url(#tapa)"/>
+<path d="M82 206H218" stroke="#5b4015" stroke-opacity=".6" stroke-width="2"/>
 </svg>`;
-};
+}

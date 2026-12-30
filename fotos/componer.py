@@ -1,12 +1,15 @@
-"""python3 componer.py <recortes> <decants>: junta frasco y decant en public/assets/productos/<id>.webp (fondo transparente)."""
+"""python3 componer.py <recortes> <decants>: junta frasco y decant (fondo transparente)
+en public/assets/productos/<id>.webp (1600 px, para la ficha y la portada) y <id>-700.webp (para las tarjetas)."""
 import json, sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
 RAIZ = Path(__file__).resolve().parent.parent
 RECORTES, DECANTS = map(Path, sys.argv[1:3])
-L, SUELO = 1000, 930
+E = 1.6  # las medidas de abajo son para un lienzo de 1000
+L, SUELO = round(1000 * E), round(930 * E)
 
 
 def limpiar(im, corte):
@@ -21,23 +24,23 @@ def sombra(lienzo, x, ancho):
     y, x0, x1 = np.mgrid[0:L, 0:L][0], x, x + ancho
     xs = np.mgrid[0:L, 0:L][1]
     cx, rx = (x0 + x1) / 2, ancho * .56
-    for ry, fuerza in ((26, 70), (9, 120)):
-        d = ((xs - cx) / rx) ** 2 + ((y - SUELO + 3) / ry) ** 2
+    for ry, fuerza in ((26 * E, 70), (9 * E, 120)):
+        d = ((xs - cx) / rx) ** 2 + ((y - SUELO + 3 * E) / ry) ** 2
         capa = Image.fromarray(np.maximum(np.array(capa), (fuerza * (1 - d).clip(0, 1) ** .7)).astype("uint8"))
-    capa = capa.filter(ImageFilter.GaussianBlur(5))
+    capa = capa.filter(ImageFilter.GaussianBlur(5 * E))
     s = Image.new("RGBA", (L, L), (12, 20, 16, 0))
     s.putalpha(capa)
     lienzo.alpha_composite(s)
 
 
-for p in json.loads((RAIZ / "data/productos.json").read_text(encoding="utf-8")):
-    k = p["id"]
+def montar(k):
     frasco = limpiar(Image.open(RECORTES / f"{k}.png"), 150 if k == "kenzo-homme-edt-intense" else 40)
     decant = Image.open(DECANTS / f"{k}.png").convert("RGBA")
-    decant = decant.resize((round(decant.width * 640 / decant.height), 640), Image.LANCZOS)
-    e = min(850 / frasco.height, 640 / frasco.width)
+    alto = round(650 * E)
+    decant = decant.resize((round(decant.width * alto / decant.height), alto), Image.LANCZOS)
+    e = min(850 * E / frasco.height, 620 * E / frasco.width)
     frasco = frasco.resize((round(frasco.width * e), round(frasco.height * e)), Image.LANCZOS)
-    hueco = 26
+    hueco = round(26 * E)
     x = (L - frasco.width - hueco - decant.width) // 2
     xd = x + frasco.width + hueco
     lienzo = Image.new("RGBA", (L, L), (0, 0, 0, 0))
@@ -46,3 +49,11 @@ for p in json.loads((RAIZ / "data/productos.json").read_text(encoding="utf-8")):
     lienzo.alpha_composite(frasco, (x, SUELO - frasco.height))
     lienzo.alpha_composite(decant, (xd, SUELO - decant.height))
     lienzo.save(RAIZ / f"public/assets/productos/{k}.webp", quality=84, method=4)
+    chica = lienzo.resize((700, 700), Image.LANCZOS)
+    chica.save(RAIZ / f"public/assets/productos/{k}-700.webp", quality=86, method=4)
+
+
+if __name__ == "__main__":
+    ids = [p["id"] for p in json.loads((RAIZ / "data/productos.json").read_text(encoding="utf-8"))]
+    with ProcessPoolExecutor(4) as grupo:
+        list(grupo.map(montar, ids))

@@ -146,7 +146,7 @@ def pagina_perfume(p, productos, negocio, plantilla):
     ld = {"@context": "https://schema.org", "@graph": [ld, migas]}
     cambios = {
         "TITULO": e(titulo), "TITULO_GOOGLE": e(titulo_google(p, p5, negocio["nombre"])), "RESUMEN": e(recortar(resumen)), "URL": url, "SITIO": sitio, "IMAGEN": imagen, "TIENDA": e(negocio["nombre"]),
-        "ID": p["id"], "NOMBRE": e(nombre), "CASA": e(casa), "PARA": "" if p["para"] == "Unisex" else p["para"], "WHATSAPP": negocio["whatsapp"],
+        "ID": p["id"], "NOMBRE": e(nombre), "CASA": e(casa), "ENTREGAS": e(negocio["entregas"]), "PARA": "" if p["para"] == "Unisex" else p["para"], "WHATSAPP": negocio["whatsapp"],
         "FOTO": fuentes(p["foto"], "(max-width:960px) 100vw, 50vw", "../"), "FRASE": e(f"{casa}. Perfume {FRASE_TIPO[p['tipo']]} {FRASE_PARA[p['para']]}."),
         "TEXTO": e(texto), "COMPRA": compra, "NOTAS": notas,
         "PARECIDOS": "".join(f'<li><a class="ver" href="{q["id"]}.html"><span class="foto"><img {fuentes(q["foto"], "(max-width:700px) 45vw, 330px", "../")} alt="" loading="lazy" width="700" height="700"></span>{e(q["nombre"])}</a></li>'
@@ -209,11 +209,13 @@ def main():
         "CASAS": '<option value="">Todas las casas</option>' + "".join(f'<option value="{e(c)}">{e(c)} ({casas[c]})</option>' for c in orden_casas),
         "PRODUCTOS": "\n".join(map(tarjeta, productos)),
         "DATOS": json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"),
+        "ENTREGAS": e(negocio["entregas"]),
         "INSTAGRAM": f'<a href="https://instagram.com/{e(ig)}" target="_blank" rel="noopener">Instagram</a>' if ig else "",
     }
     tienda_ld = {"@context": "https://schema.org", "@type": "OnlineStore", "name": negocio["nombre"], "url": f"{negocio['sitio']}/",
                  "logo": f"{negocio['sitio']}/assets/icono-180.png", "image": f"{negocio['sitio']}/{imagenes[0]}", "telephone": f"+{negocio['whatsapp']}",
-                 "description": f"Decants de 5 y 10 ml de {len(productos)} perfumes originales. Los pedidos se hacen por WhatsApp.",
+                 "description": f"Decants de 5 y 10 ml de {len(productos)} perfumes originales. Entregas en {negocio['entregas']}. Los pedidos se hacen por WhatsApp.",
+                 "areaServed": {"@type": "City", "name": negocio["entregas"]},
                  **({"sameAs": [f"https://instagram.com/{ig}"]} if ig else {})}
     cambios["LD_TIENDA"] = json.dumps(tienda_ld, ensure_ascii=False).replace("<", "\\u003c")
     creditos = leer("notas.json")
@@ -245,7 +247,7 @@ def main():
                     + ("llegará pronto" if p["pronto"] else f"5 ml {dinero(p['precio_5ml'])}, 10 ml {dinero(p['precio_10ml'])}") + f". {descripcion(p['notas'])}\n" for p in productos)
     (RAIZ / "public/llms.txt").write_text(f"""# {negocio['nombre']}
 
-> Tienda en línea de decants de 5 y 10 ml de {len(productos)} perfumes originales. Los pedidos, las entregas y las catas se coordinan por WhatsApp.
+> Tienda en línea de decants de 5 y 10 ml de {len(productos)} perfumes originales. Entregas en la ciudad de {negocio['entregas']}. Los pedidos, las entregas y las catas se coordinan por WhatsApp.
 
 - WhatsApp: +{negocio['whatsapp']}
 - Precios en dólares (USD). Recibes el perfume en un envase pequeño con atomizador, no el frasco original.

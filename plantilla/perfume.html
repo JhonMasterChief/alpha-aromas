@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{TITULO}} | {{TIENDA}}</title>
+<title>{{TITULO_GOOGLE}}</title>
 <meta name="description" content="{{RESUMEN}}">
 <meta name="theme-color" content="#14281f">
 <link rel="canonical" href="{{URL}}">
@@ -19,6 +19,7 @@
 <meta property="og:image:alt" content="Frasco y decant de {{NOMBRE}}, con sus precios">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icono-180.png">
 <link rel="preload" href="../assets/fuentes/marcellus.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/estilo.css">
 <script type="application/ld+json">{{LD}}</script>
@@ -39,6 +40,7 @@
       <p class="p-casa">{{FRASE}}</p>
       <p class="p-texto">{{TEXTO}}</p>
       <div class="compra">{{COMPRA}}</div>
+      <p id="avisos" class="oculto" role="status"></p>
       <button type="button" class="compartir" id="compartir">Compartir este perfume</button>
       <h2>Notas</h2>
       <div>{{NOTAS}}</div>

@@ -37,7 +37,7 @@ ul,dl,dd,fieldset{margin:0;padding:0;border:0;list-style:none;min-width:0}
 #abrir-pedido{border:1px solid var(--acento);color:var(--acento2);border-radius:99px;padding:.4rem 1.1rem;white-space:nowrap}
 #abrir-pedido.lleno{background:var(--acento);color:var(--fondo);font-weight:500}
 #menu{position:absolute;inset:100% 0 auto;display:grid;grid-template-columns:auto auto 1fr;gap:2rem 4.5rem;padding:2rem max(1.25rem,calc(50vw - 660px)) 2.4rem;background:var(--fondo2);border-bottom:1px solid var(--linea);max-height:calc(100dvh - 68px);overflow:auto}
-#menu h2{font-size:1.25rem;color:var(--acento2);margin-bottom:.6rem}
+#menu .titulo{font-family:var(--titulos);line-height:1.15;font-size:1.25rem;color:var(--acento2);margin-bottom:.6rem}
 #menu button,#menu a{display:block;text-align:left;padding:.3rem 0;text-decoration:none}
 #menu button:hover,#menu a:hover,footer nav :is(a,button):hover{color:var(--acento2);text-decoration:underline;text-underline-offset:.25em}
 .casas>div{columns:4 150px;column-gap:2rem}
@@ -90,7 +90,7 @@ section:not(.portada),footer{padding:clamp(3.5rem,7vw,6rem) max(1.25rem,calc(50v
 .tipos small{color:var(--suave)}
 .estado{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1rem}
 .estado p{margin:0;font-size:1.15rem}
-#limpiar{color:var(--acento2);text-decoration:underline;text-underline-offset:.25em}
+#limpiar{white-space:nowrap;color:var(--acento2);text-decoration:underline;text-underline-offset:.25em}
 .productos{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:2.4rem 1.5rem}
 .producto{display:flex;flex-direction:column}
 .ver{text-decoration:none}
@@ -112,7 +112,11 @@ section:not(.portada),footer{padding:clamp(3.5rem,7vw,6rem) max(1.25rem,calc(50v
 .agregar{flex:1;text-align:center;text-decoration:none;background:var(--acento);color:var(--fondo);font-weight:500;border-radius:8px;padding:.55rem 1rem}
 .agregar:hover{background:var(--acento2)}
 .pronto{margin:0;flex:1 1 100%;padding:.4rem 0;color:var(--acento2)}
+#ver-mas{display:block;margin:2.6rem auto 0}
 #nada{padding:2rem 0}
+.error{min-height:60vh;padding:3.5rem max(1.25rem,calc(50vw - 660px))}
+.error h1{font-size:clamp(2.2rem,1.5rem + 2.6vw,3.8rem);margin-bottom:1.2rem}
+.error .boton{margin:1rem .8rem 0 0}
 .aviso{margin:2.6rem 0 0;color:var(--suave)}
 
 /* Textos */

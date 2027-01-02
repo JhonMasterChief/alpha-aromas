@@ -131,17 +131,21 @@ def pagina_perfume(p, productos, negocio, plantilla):
         compra = (f'<fieldset><legend class="oculto">Tamaño</legend>{tallas}</fieldset>'
                   f'<button class="agregar" type="button" id="agregar">Agregar al pedido</button>'
                   f'<a class="agregar" id="pedir" href="{wa(pedir)}" target="_blank" rel="noopener">Pedir por WhatsApp</a>')
-        titulo, resumen = f"{nombre} de {casa}, decant desde {p5}", f"5 ml {p5} y 10 ml {p10}. {texto}"
+        titulo, resumen = f"{nombre} de {casa}, decant desde {p5}", f"Decant de {nombre}, de {casa}: 5 ml a {p5} y 10 ml a {p10}. {texto}"
     notas = "".join(
         f'<div class="piso"><h3>{"Todas" if piso == "Notas" else piso}{f"<small>{PISOS[piso]}</small>" if PISOS.get(piso) else ""}</h3><ul>'
         + "".join(f'<li><img class="nota" src="../assets/notas/{foto(n)}.webp" alt="" loading="lazy" width="192" height="192">{e(re.sub(r"\s*\(.*?\)", "", n))}</li>' for n in lista)
         + "</ul></div>" for piso, lista in p["notas"].items())
-    ld = {"@context": "https://schema.org", "@type": "Product", "name": f"{nombre}, decant", "description": texto,
+    ld = {"@type": "Product", "name": f"{nombre}, decant", "description": texto,
           "brand": {"@type": "Brand", "name": casa}, "image": f"{sitio}/{imagen}",
           "offers": [{"@type": "Offer", "name": f"{ml} ml", "url": url, "price": f"{p[f'precio_{ml}ml']:.2f}", "priceCurrency": "USD",
                       "availability": "https://schema.org/" + ("OutOfStock" if p["pronto"] else "InStock")} for ml in (5, 10)]}
+    migas = {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": negocio["nombre"], "item": f"{sitio}/"},
+        {"@type": "ListItem", "position": 2, "name": nombre, "item": url}]}
+    ld = {"@context": "https://schema.org", "@graph": [ld, migas]}
     cambios = {
-        "TITULO": e(titulo), "RESUMEN": e(resumen), "URL": url, "SITIO": sitio, "IMAGEN": imagen, "TIENDA": e(negocio["nombre"]),
+        "TITULO": e(titulo), "TITULO_GOOGLE": e(titulo_google(p, p5, negocio["nombre"])), "RESUMEN": e(recortar(resumen)), "URL": url, "SITIO": sitio, "IMAGEN": imagen, "TIENDA": e(negocio["nombre"]),
         "ID": p["id"], "NOMBRE": e(nombre), "CASA": e(casa), "PARA": "" if p["para"] == "Unisex" else p["para"], "WHATSAPP": negocio["whatsapp"],
         "FOTO": fuentes(p["foto"], "(max-width:960px) 100vw, 50vw", "../"), "FRASE": e(f"{casa}. Perfume {FRASE_TIPO[p['tipo']]} {FRASE_PARA[p['para']]}."),
         "TEXTO": e(texto), "COMPRA": compra, "NOTAS": notas,
@@ -150,6 +154,21 @@ def pagina_perfume(p, productos, negocio, plantilla):
         "LD": json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c"),
     }
     return rellenar(plantilla, cambios), imagen
+
+
+def titulo_google(p, p5, tienda):
+    """Google corta los títulos cerca de las 60 letras: se quita primero el precio, nunca el perfume."""
+    base = f"{p['nombre']} de {p['casa']}"
+    colas = (", llega pronto", "") if p["pronto"] else (f", decant desde {p5}", ", decant", "")
+    return next((t for c in colas if len(t := f"{base}{c} | {tienda}") <= 60), f"{base} | {tienda}")
+
+
+def recortar(texto, tope=155):
+    """Google corta las descripciones cerca de las 155 letras: se acorta en un punto o, si no, en una coma."""
+    if len(texto) > tope:
+        punto, coma = texto.rfind(". ", 0, tope), texto.rfind(",", 0, tope)
+        texto = texto[:punto if punto > 90 else coma] + "."
+    return texto
 
 
 def rellenar(plantilla, cambios):
@@ -192,11 +211,16 @@ def main():
         "DATOS": json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"),
         "INSTAGRAM": f'<a href="https://instagram.com/{e(ig)}" target="_blank" rel="noopener">Instagram</a>' if ig else "",
     }
+    tienda_ld = {"@context": "https://schema.org", "@type": "OnlineStore", "name": negocio["nombre"], "url": f"{negocio['sitio']}/",
+                 "logo": f"{negocio['sitio']}/assets/icono-180.png", "image": f"{negocio['sitio']}/{imagenes[0]}", "telephone": f"+{negocio['whatsapp']}",
+                 "description": f"Decants de 5 y 10 ml de {len(productos)} perfumes originales. Los pedidos se hacen por WhatsApp.",
+                 **({"sameAs": [f"https://instagram.com/{ig}"]} if ig else {})}
+    cambios["LD_TIENDA"] = json.dumps(tienda_ld, ensure_ascii=False).replace("<", "\\u003c")
     creditos = leer("notas.json")
     cambios["CREDITOS"] = "\n".join(
         f'<li><img class="nota" src="assets/{carpeta}/{k}.webp" alt="" loading="lazy" width="192" height="192"><span><a href="{e(c["enlace"])}" target="_blank" rel="noopener">{e(c["titulo"])}</a>, de {e(c["autor"])}</span></li>'
         for carpeta, grupo in (("notas", "creditos"), ("aromas", "creditos_aromas")) for k, c in creditos[grupo].items())
-    for pagina in ("index.html", "creditos.html"):
+    for pagina in ("index.html", "creditos.html", "404.html"):
         plantilla = (RAIZ / "plantilla" / pagina).read_text(encoding="utf-8")
         (RAIZ / "public" / pagina).write_text(rellenar(plantilla, cambios), encoding="utf-8")
 
@@ -216,6 +240,20 @@ def main():
     (RAIZ / "public/sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
     (RAIZ / "public/robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {negocio['sitio']}/sitemap.xml\n", encoding="utf-8")
+    # La tienda en texto simple, para asistentes que leen la web
+    filas = "".join(f"- [{p['nombre']}, de {p['casa']}]({negocio['sitio']}/perfume/{p['id']}.html): "
+                    + ("llegará pronto" if p["pronto"] else f"5 ml {dinero(p['precio_5ml'])}, 10 ml {dinero(p['precio_10ml'])}") + f". {descripcion(p['notas'])}\n" for p in productos)
+    (RAIZ / "public/llms.txt").write_text(f"""# {negocio['nombre']}
+
+> Tienda en línea de decants de 5 y 10 ml de {len(productos)} perfumes originales. Los pedidos, las entregas y las catas se coordinan por WhatsApp.
+
+- WhatsApp: +{negocio['whatsapp']}
+- Precios en dólares (USD). Recibes el perfume en un envase pequeño con atomizador, no el frasco original.
+- Tienda: {negocio['sitio']}/
+
+## Perfumes
+
+{filas}""", encoding="utf-8")
     print(f"public/: tienda y {len(productos)} páginas de perfume")
 
 

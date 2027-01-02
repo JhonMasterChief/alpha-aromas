@@ -29,23 +29,59 @@
   // Filtros. Mujer y Hombre incluyen los unisex, después de los propios.
   const filtros = $("filtros");
   const lista = document.querySelector(".productos");
-  const indice = new Map(productos.map(p => [p.id, plano([p.nombre, p.casa, p.tipo, ...p.aromas.map(a => aromas[a]),
+  // Búsqueda: primero exacta; si no hay nada, tolera errores de escritura ("vainila", "latafa").
+  const VACIAS = new Set("a al algo con de decant decants del el en huele huelen la las los ml olor para perfume perfumes que un una unos y".split(" "));
+  const PUBLICO = { Damas: "mujer mujeres dama damas", Caballeros: "hombre hombres caballero caballeros", Unisex: "unisex mujer hombre dama caballero" };
+  const separar = t => plano(t).split(/[^a-z0-9]+/).filter(Boolean);
+  const sonido = t => t.replace(/gu(?=a)/g, "w").replace(/h/g, "").replace(/v/g, "b").replace(/z|c(?=[ei])/g, "s")
+    .replace(/qu(?=[ei])|[cq]/g, "k").replace(/y/g, "i").replace(/(.)\1+/g, "$1");
+  function distancia(a, b) {
+    let fila = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const nueva = [i];
+      for (let j = 1; j <= b.length; j++) nueva[j] = Math.min(fila[j] + 1, nueva[j - 1] + 1, fila[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      fila = nueva;
+    }
+    return fila[b.length];
+  }
+  const indice = new Map(productos.map(p => [p.id, plano([p.nombre, p.casa, p.tipo, PUBLICO[p.para], ...p.aromas.map(a => aromas[a]),
     ...Object.values(p.notas).flat().map(n => n[0])].join(" "))]));
+  const sonidos = new Map(productos.map(p => [p.id, separar(indice.get(p.id)).filter(x => x.length > 2).map(sonido)]));
+  function lejania(id, palabra) {
+    if (indice.get(id).includes(palabra)) return 0;
+    const s = sonido(palabra), margen = s.length < 4 ? 0 : s.length < 8 ? 1 : 2;
+    return Math.min(99, ...sonidos.get(id).map(x => {
+      if (s.length > 2 && x.startsWith(s)) return 0;
+      const d = distancia(s, x);
+      return d <= margen ? d : 99;
+    }));
+  }
+  function buscar(q) {
+    const palabras = separar(q).filter(x => !VACIAS.has(x));
+    const exacta = id => palabras.every(x => indice.get(id).includes(x));
+    if (productos.some(p => exacta(p.id))) return { sirve: exacta, parecidos: false };
+    const mejor = palabras.map(x => Math.min(...productos.map(p => lejania(p.id, x))));
+    return { sirve: id => palabras.every((x, i) => mejor[i] < 99 && lejania(id, x) === mejor[i]), parecidos: true };
+  }
   const ORDEN = {
     precio: (a, b) => a.precio[5] - b.precio[5],
     nombre: (a, b) => a.nombre.localeCompare(b.nombre, "es"),
   };
   let para = "";
+  const TANDA = 24;
+  let tope = TANDA;
 
-  function filtrar() {
+  // Cada cambio de filtro vuelve a la primera tanda.
+  function filtrar() { tope = TANDA; mostrar(); }
+  function mostrar() {
     const f = new FormData(filtros);
     const tipo = f.get("tipo"), casa = f.get("casa"), aroma = f.get("aroma");
-    const palabras = plano(f.get("q")).split(/\s+/).filter(Boolean);
+    const q = f.get("q").trim(), busqueda = buscar(q);
     let n = 0;
     for (const t of tarjetas) {
       const p = porId.get(t.dataset.id);
       t.hidden = !((!para || p.para === para || p.para === "Unisex") && (!tipo || p.tipo === tipo) && (!casa || p.casa === casa)
-        && (!aroma || p.aromas.includes(aroma)) && palabras.every(x => indice.get(p.id).includes(x)));
+        && (!aroma || p.aromas.includes(aroma)) && busqueda.sirve(p.id));
       if (!t.hidden) n++;
     }
     const orden = ORDEN[f.get("orden")];
@@ -54,11 +90,23 @@
       const a = porId.get(x.dataset.id), b = porId.get(y.dataset.id);
       return orden ? orden(a, b) : propio(a) - propio(b);
     }));
-    $("cuenta").textContent = n === 1 ? "1 perfume" : `${n} perfumes`;
+    const visibles = [...lista.children].filter(t => !t.hidden);
+    for (const t of visibles.slice(tope)) t.hidden = true;
+    $("ver-mas").hidden = n <= tope;
+    $("ver-mas").textContent = `Ver más perfumes (faltan ${n - tope})`;
+    const cuantos = n === 1 ? "1 perfume" : `${n} perfumes`;
+    $("cuenta").textContent = busqueda.parecidos && n ? `${cuantos} parecidos a “${q}”` : cuantos;
     $("nada").hidden = n > 0;
-    $("limpiar").hidden = !(para || tipo || casa || aroma || palabras.length);
+    $("limpiar").hidden = !(para || tipo || casa || aroma || q);
     $("t-tienda").textContent = TITULOS[para];
   }
+
+  $("ver-mas").addEventListener("click", () => {
+    const primero = [...lista.children].filter(t => !t.hidden).length;
+    tope += TANDA;
+    mostrar();
+    [...lista.children].filter(t => !t.hidden)[primero].querySelector("a.ver").focus({ preventScroll: true });
+  });
 
   function elegirPara(valor) {
     para = valor;
@@ -177,8 +225,9 @@
     b.addEventListener("click", () => {
       cambiar(`${p.id}|${zona.querySelector("input:checked").value}`, 1);
       b.textContent = "Agregado";
+      $("avisos").textContent = `${p.nombre} agregado al pedido`;
       clearTimeout(b.espera);
-      b.espera = setTimeout(() => { b.textContent = "Agregar"; }, 1400);
+      b.espera = setTimeout(() => { b.textContent = "Agregar"; $("avisos").textContent = ""; }, 1400);
     });
   }
   for (const t of tarjetas) activarCompra(t.querySelector(".compra"), porId.get(t.dataset.id));

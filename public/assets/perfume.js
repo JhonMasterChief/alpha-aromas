@@ -23,7 +23,8 @@
     pedido.set(clave, (pedido.get(clave) || 0) + 1);
     try { localStorage.setItem(CLAVE, JSON.stringify([...pedido])); } catch { /* sin almacenamiento */ }
     agregar.textContent = "Agregado";
-    setTimeout(() => { agregar.textContent = "Agregar al pedido"; }, 1400);
+    $("avisos").textContent = `${nombre} agregado al pedido`;
+    setTimeout(() => { agregar.textContent = "Agregar al pedido"; $("avisos").textContent = ""; }, 1400);
     pintar();
   });
   addEventListener("pageshow", () => { pintar(); mensaje(); });
